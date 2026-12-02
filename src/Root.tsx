@@ -1,5 +1,6 @@
 import React from "react";
 import { Composition } from "remotion";
+import "./fonts"; // Inter, Inter Display, JetBrains Mono aus public/fonts (nicht mehr von installierten Schriften abhängig)
 import { TextVideo, sceneDurations } from "./TextVideo";
 import { TrainVideo, trainDurationFrames } from "./train/TrainVideo";
 import { AthanVideo, athanDurationFrames } from "./athan/AthanVideo";

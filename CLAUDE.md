@@ -82,6 +82,14 @@ Lokal reicht `npm run render:3d`.
 - Remotion: `npx remotion render <Komposition> out/<name>.mp4` OHNE `--browser-executable` (lädt beim ersten Mal eigenen Chrome).
   npm 11 blockiert das Installationsskript von esbuild (allowScripts) – esbuild läuft trotzdem, nicht freigeben.
 - Die Claude-App blockiert das Löschen von Ordnern direkt unter `C:\` (z. B. `C:\out`) → Nutzer bitten. Testdateien: `out/testrender/`.
+- **Schriften (Nutzer fragte, ob Videos 1:1 wie aus der Cloud aussehen):** Inter, Inter Display, JetBrains Mono waren nur in der Cloud
+  installiert, auf Windows fehlten sie (Ersatzschrift). Jetzt als Dateien in `public/fonts/`, geladen von `src/fonts.ts` (in Root.tsx, gilt
+  für alle Kompositionen). Inter = **feste** Schnitte von Inter 4.1 (400–900 + 500 kursiv): per Vergleich mit dem Cloud-Video
+  `out/erster-adhan-2d.mp4` ermittelt (PSNR ~38 dB = nur Kompression). InterVariable NICHT nehmen (schaltet bei großer Schrift auf das
+  engere Display-Design → anderer Zeilenumbruch), Inter 3.19 auch nicht (fetter). Inter Display/JetBrains Mono ließen sich mangels
+  Cloud-Referenz nicht nachmessen (aus demselben Inter-4.1-Paket bzw. JetBrains Mono 2.304).
+- Blender-Bilder vom PC sind mit bloßem Auge gleich, aber nicht pixelgleich zur Cloud (GPU-Treiber statt Software-Rendern, Blender-Version
+  der Cloud unbekannt, mindestens 5.0). Ton und Kodierung: gleiche Skripte → gleich. ffmpeg 9.1 kennt `-vsync` nicht mehr → `-fps_mode`.
 
 ## TikTok-Kanal: Islam (Geschichten, Fakten)
 - Erstes Video: `src/athan2d/` (Komposition `ErsterAdhan2D`) – „Der erste Adhan“, ca. 1:55 min.
@@ -245,7 +253,8 @@ Lokal reicht `npm run render:3d`.
   `pov_hands()` (Hand mit Öllampe), `world_sky("night"|"dawn"|"dream")`, `render_setup()` (AgX Punchy, Dunst per Mist, Bloom).
   `blender/qissa/medina.py`: Moschee (Lehmmauern, Palmstamm-Säulen, Palmzweig-Dach), Gassen, Häuser, Palmen, Berge; `join_static()`
   verschmilzt alles Unbewegte (halbiert die Renderzeit). Schatten nur von Mond/Sonne (weiche Punktlicht-Schatten rauschen und sind teuer).
-- Schriften lokal in `public/fonts/` (EB Garamond, Amiri; OFL), Untertitel-Serifenschrift wie im Vorbild.
+- Schriften lokal in `public/fonts/` (EB Garamond, Amiri; OFL), Untertitel-Serifenschrift wie im Vorbild. Inter/Inter Display/JetBrains Mono
+  ebenfalls dort, zentral geladen über `src/fonts.ts` (siehe „Lokal unter Windows“).
 - TikTok-Beschreibung + Quellen: `videos/qissa-erster-adhan.md`.
 
 ## QISSAH Folge 2 „Der Ursprung von Zamzam“ (Nov. 2026)
