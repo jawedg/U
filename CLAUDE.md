@@ -89,6 +89,10 @@ Lokal reicht `npm run render:3d`.
 - **API-Schlüssel am PC:** kein Proxy wie in der Cloud → Umgebungsvariable **`ELEVENLABS_API_KEY`** (vom Nutzer selbst gesetzt, nie in den
   Chat/ins Repo). Alle ElevenLabs-Aufrufe lesen sie (TTS `voice_gemini.py`, Geräusche `el_sfx.py`, Spracherkennung `stt_retime.py`,
   `build_flug.py`, `flug_v2_voices.py`); fehlt sie, wird wie in der Cloud `proxy-injected` geschickt. `GEMINI_API_KEY` nur für Folge 1.
+  Eingerichtet 02.12.2026 per `scripts/win/elevenlabs_key.ps1` (verdeckte Eingabe im Terminal-Tab, prüft, speichert als Benutzer-Variable;
+  Nutzer hatte erst die Schlüssel-ID statt `sk_…` kopiert → Skript lehnt das jetzt ab). Creator-Tarif, Credits-Neustart am 19. jedes Monats.
+  In der Claude-App kennt die Sitzung neue Variablen erst nach Neustart → vor Skript-Aufrufen laden (Wert NIE ausgeben):
+  `$env:ELEVENLABS_API_KEY = [Environment]::GetEnvironmentVariable('ELEVENLABS_API_KEY','User')`, dazu `$env:PYTHONUTF8 = '1'`.
 - Stand der Dateien: Folgen 2–5 + Flug haben Stimmen (`public/<projekt>/line-*.wav`), `master.wav` und Spracherkennungs-Cache im Repo →
   neu bauen ohne Credits, nur die Blender-Einstellungen (`public/*/shots/`, nicht im Repo) neu rendern. **Folge 1 (`qissa_adhan`):**
   `public/qissa_adhan/` fehlt ganz (Stimmen, master.wav, Adhan-Aufnahme `athan_full.mp3` waren nie im Repo) → nur mit den Original-Dateien
