@@ -4,6 +4,7 @@
 # Rendert fehlende Einstellungen (Platzhalter abgebrochener Läufe werden gelöscht), dann Ton + Remotion + HEVC.
 set -u
 cd "$(dirname "$0")/.."
+case "$(uname -s)" in MINGW*|MSYS*) PATH="$PWD/scripts/win:$PATH" ;; esac   # Windows (Git Bash): Ersatz für pgrep/setsid
 ALL=$(python3 -c "import json; print(' '.join(s['id'] for s in json.load(open('src/qissa_hijra/timeline.json'))['segments'] if s['kind']=='shot'))")
 while true; do
   missing=""

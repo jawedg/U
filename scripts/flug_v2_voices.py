@@ -1,13 +1,13 @@
 """Flug v2: neue Stimm-Kandidaten (Sitznachbar ohne Clown-Stimme, ernste Frau für „Ya Allah“ + „Ya Rabbi … meine Kinder“).
 Erzeugt je Kandidat und Zeile eine ElevenLabs-Aufnahme (Cache in out/stimmproben), misst die Tonhöhe, prüft per Spracherkennung
 und legt Hörproben (alle Zeilen einer Figur nacheinander) nach out/stimmproben/flug/figuren_v2/<name>.m4a."""
-import json, subprocess, sys, wave
+import json, os, subprocess, sys, wave
 from pathlib import Path
 import numpy as np
-sys.path.insert(0, "/home/user/U/scripts")
+ROOT = Path(__file__).resolve().parent.parent   # früher fest /home/user/U (Cloud) – so geht es auch auf dem Windows-PC
+sys.path.insert(0, str(ROOT / "scripts"))
 import voice_gemini as VG
 
-ROOT = Path("/home/user/U")
 CACHE = ROOT / "out/stimmproben"
 OUT = ROOT / "out/stimmproben/flug/figuren_v2"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -34,7 +34,8 @@ def f0(path):
 
 
 def stt(path):
-    r = subprocess.run(["curl", "-s", "-m", "180", "-H", "xi-api-key: proxy-injected", "-F", "model_id=scribe_v1",
+    r = subprocess.run(["curl", "-s", "-m", "180", "-H", "xi-api-key: " + os.environ.get("ELEVENLABS_API_KEY", "proxy-injected"),
+                        "-F", "model_id=scribe_v1",
                         "-F", "language_code=de", "-F", f"file=@{path}", "https://api.elevenlabs.io/v1/speech-to-text"],
                        capture_output=True, text=True)
     try:

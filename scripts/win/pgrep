@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Ersatz für pgrep unter Windows (Git Bash hat keins). Wird von den Ablauf-Skripten über PATH gefunden
+# (case "$(uname -s)" in MINGW*|MSYS*) PATH="$PWD/scripts/win:$PATH" ;; esac).
+# Unterstützt nur das, was die Skripte brauchen: pgrep -f MUSTER  → PIDs ausgeben, Rückgabe 0 = gefunden, 1 = nicht.
+# Zwei Quellen, weil Windows die Argumente nicht überall kennt:
+#  1) /proc von Git Bash: Bash-Skripte und andere Git-Bash-Programme (deren Argumente fehlen in der Windows-Prozessliste)
+#  2) Windows-Prozessliste per PowerShell: native Programme wie Blender, Python, Node (dort stehen die Argumente drin)
+[ "${1:-}" = "-f" ] && shift
+pat="${1:-}"
+[ -n "$pat" ] || { echo "pgrep (Windows-Ersatz): Muster fehlt" >&2; exit 2; }
+found=1
+for d in /proc/[0-9]*; do
+  pid=${d#/proc/}
+  [ "$pid" = "$$" ] && continue
+  cl=$(tr '\0' ' ' < "$d/cmdline" 2> /dev/null) || continue
+  case "$cl" in *scripts/win/pgrep*) continue ;; esac
+  case "$cl" in *"$pat"*) echo "$pid"; found=0 ;; esac
+done
+[ $found = 0 ] && exit 0
+PGREP_PAT="$pat" exec powershell.exe -NoProfile -NonInteractive -Command '
+  $p = $env:PGREP_PAT
+  $m = @(Get-CimInstance Win32_Process | Where-Object {
+         $_.CommandLine -and $_.CommandLine.Contains($p) -and $_.ProcessId -ne $PID -and
+         $_.CommandLine -notmatch "scripts[\\/]win[\\/]pgrep" })
+  $m | ForEach-Object { $_.ProcessId }
+  if ($m.Count -gt 0) { exit 0 } else { exit 1 }'

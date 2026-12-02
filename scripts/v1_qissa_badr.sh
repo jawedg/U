@@ -4,6 +4,7 @@
 # Rendert fehlende Einstellungen (Platzhalter abgebrochener Läufe werden gelöscht), dann Ton + Remotion + HEVC.
 set -u
 cd "$(dirname "$0")/.."
+case "$(uname -s)" in MINGW*|MSYS*) PATH="$PWD/scripts/win:$PATH" ;; esac   # Windows (Git Bash): Ersatz für pgrep/setsid
 ALL="kolonne auszug rat baum reihen gebet engel ende sturm kampf jagd heer regen abend medina"
 while true; do
   missing=""

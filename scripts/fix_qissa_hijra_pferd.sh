@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Folge 5, Nachbesserung: Einstellung "pferd" (Aufsteigen) neu rendern, nur Remotion-Teil 2 neu, dann Kleinversion.
-cd /home/user/U
+cd "$(dirname "$0")/.."
 if [ ! -s public/qissa_hijra/shots/pferd.mp4 ] || [ ! -f out/hj_fix_pferd.rendered ]; then
   rm -f public/qissa_hijra/shots/pferd.mp4
   find out/hj_frames -name '*.png' -size -1k -delete 2>/dev/null

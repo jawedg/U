@@ -5,6 +5,7 @@
 # Vorher (schon erledigt): voice_gemini.py --project qissa_hijra -> stt_retime.py --project qissa_hijra -> build_qissa_hijra.py
 set -u
 cd "$(dirname "$0")/.."
+case "$(uname -s)" in MINGW*|MSYS*) PATH="$PWD/scripts/win:$PATH" ;; esac   # Windows (Git Bash): Ersatz für pgrep/setsid
 if [ ! -f out/hj_v2.started ]; then   # einmalig: alte Einstellungen/Teilstücke weg (alle Längen haben sich geändert)
   rm -f public/qissa_hijra/shots/*.mp4 out/hj_parts/*.ok
   rm -rf out/hj_frames/*

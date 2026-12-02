@@ -9,6 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BR=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+BRX=(); [ -x "$BR" ] && BRX=(--browser-executable="$BR")   # Cloud: vorinstallierter Chrome; Windows-PC: Remotion nimmt seinen eigenen
 [ -d node_modules ] || npm install --no-audit --no-fund
 
 if [ -z "${NOVOICE:-}" ]; then
@@ -31,7 +32,7 @@ fi
 
 python3 scripts/sfx_qissa_adhan.py
 NAME=${NAME:-qissa-erster-adhan}
-npx remotion render QissaAdhan "out/$NAME.mp4" --concurrency=4 --crf=15 --browser-executable="$BR" --log=error
+npx remotion render QissaAdhan "out/$NAME.mp4" --concurrency=4 --crf=15 "${BRX[@]}" --log=error
 # kleine Version: HEVC (H.265, ~halbe Datenmenge bei gleicher Qualität -> keine Klötzchen), 2 Durchgänge, ≤ 58 MB
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "out/$NAME.mp4")
 VB=$(python3 -c "print(int(58*8*1024/float('$DUR') - 170))")

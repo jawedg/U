@@ -5,6 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BR=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+BRX=(); [ -x "$BR" ] && BRX=(--browser-executable="$BR")   # Cloud: vorinstallierter Chrome; Windows-PC: Remotion nimmt seinen eigenen
 NAME=${NAME:-flug-letzter-flug}
 CH=${CH:-2000}
 N=$(python3 -c "import json; print(json.load(open('src/flug/timeline.json'))['frames'])")
@@ -16,7 +17,7 @@ for ((a = 0; a < N; a += CH)); do
   f="out/fl_parts/p$k.mp4"
   if [ ! -s "$f.ok" ]; then
     echo "▶ Teil $k: Bilder $a–$b $(date -u +%T)"
-    npx remotion render Flug "$f" --frames="$a-$b" --muted --crf=15 --concurrency=4 --browser-executable="$BR" --log=error
+    npx remotion render Flug "$f" --frames="$a-$b" --muted --crf=15 --concurrency=4 "${BRX[@]}" --log=error
     echo ok > "$f.ok"
   fi
   echo "file '$(basename "$f")'" >> out/fl_parts/list.txt

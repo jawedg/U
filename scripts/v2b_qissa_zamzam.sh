@@ -2,6 +2,7 @@
 # wartet auf die Korrektur-Bilder (v2), prüft die 4 Einstellungen, baut Ton + Video neu (alle Remotion-Teile neu).
 set -u
 cd "$(dirname "$0")/.."
+case "$(uname -s)" in MINGW*|MSYS*) PATH="$PWD/scripts/win:$PATH" ;; esac   # Windows (Git Bash): Ersatz für pgrep/setsid
 while pgrep -f v2_qissa_zamzam.sh > /dev/null; do sleep 60; done
 for s in abschied wall quelle heute; do
   n=$(find out/zz_frames/$s -name '*.png' -size +1k | wc -l)

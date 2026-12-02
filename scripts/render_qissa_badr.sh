@@ -59,7 +59,7 @@ d = f"out/bd_frames/{s}_60"
 j = 1
 for k in range(1, n + 1):
     for src in ([f"out/bd_frames/{s}/{k:04d}.png"] + ([f"out/bd_frames/{s}_mid/{k:04d}.png"] if k < n else [f"out/bd_frames/{s}/{k:04d}.png"])):
-        os.symlink(os.path.abspath(src), f"{d}/{j:05d}.png")
+        os.link(os.path.abspath(src), f"{d}/{j:05d}.png")   # Hardlink: geht auch unter Windows ohne Admin/Entwicklermodus
         j += 1
 PY
     ffmpeg -loglevel error -y -framerate 60 -i "out/bd_frames/${s}_60/%05d.png" -c:v libx264 -preset slow -crf 15 -pix_fmt yuv420p \

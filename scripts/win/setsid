@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Ersatz für setsid unter Windows (Git Bash hat keins): startet den Befehl einfach.
+# Eine eigene Sitzung braucht es am PC nicht (er pausiert nicht wie der Cloud-Rechner); nohup gibt es in Git Bash.
+exec "$@"

@@ -7,12 +7,14 @@ Ablauf: nach voice_gemini.py, vor build_qissa_*.py:
     python3 scripts/stt_retime.py --project qissa_hijra
 Je Satz-Datei eine Erkennung (Ergebnis zwischengespeichert in out/stimmproben/stt-<hash>.json -> kein zweites Mal),
 Wörter per Folgen-Abgleich den Untertitel-Wörtern zugeordnet; nicht erkannte Wörter (z. B. arabische Namen) werden
-zwischen den Nachbarn verteilt. Schlüssel: Network Secret für api.elevenlabs.io (Header xi-api-key, "proxy-injected").
+zwischen den Nachbarn verteilt. Schlüssel: Umgebungsvariable ELEVENLABS_API_KEY (Windows-PC); fehlt sie (Cloud), wird
+"proxy-injected" geschickt und das Network Secret für api.elevenlabs.io eingesetzt.
 """
 import argparse
 import difflib
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -32,15 +34,16 @@ def stt(path: Path) -> list:
     sig = hashlib.sha1(path.read_bytes()).hexdigest()[:16]
     cp = CACHE / f"stt-{sig}.json"
     if cp.exists():
-        return json.loads(cp.read_text())
+        return json.loads(cp.read_text(encoding="utf-8"))
     for attempt in range(3):
-        r = subprocess.run(["curl", "-s", "-m", "180", "-H", "xi-api-key: proxy-injected", "-F", "model_id=scribe_v1",
+        r = subprocess.run(["curl", "-s", "-m", "180", "-H", "xi-api-key: " + os.environ.get("ELEVENLABS_API_KEY", "proxy-injected"),
+                            "-F", "model_id=scribe_v1",
                             "-F", "language_code=de", "-F", "timestamps_granularity=word", "-F", f"file=@{path}",
                             "https://api.elevenlabs.io/v1/speech-to-text"], capture_output=True, text=True)
         try:
             d = json.loads(r.stdout)
             words = [{"w": w["text"], "s": round(w["start"], 3), "e": round(w["end"], 3)} for w in d["words"] if w.get("type") == "word"]
-            cp.write_text(json.dumps(words, ensure_ascii=False))
+            cp.write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
             return words
         except (json.JSONDecodeError, KeyError):
             print("   … Erkennung fehlgeschlagen, nochmal:", r.stdout[:200])

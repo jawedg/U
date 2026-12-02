@@ -10,11 +10,24 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "blender" / "qissa" / "tex"
 OUT.mkdir(parents=True, exist_ok=True)
-INTER = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
-INTER_B = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
-INTER_R = "/usr/share/fonts/opentype/inter/Inter-Regular.otf"
+FONTS = ROOT / "public" / "fonts"
+
+
+def _pick(*paths):
+    """erste vorhandene Schrift: Cloud (Linux-Systemschrift) zuerst, sonst Projekt-Schrift bzw. Windows-Schrift."""
+    for p in paths:
+        if Path(p).exists():
+            return str(p)
+    return str(paths[0])
+
+
+# Cloud: Inter 4 aus /usr/share/fonts; Windows-PC: dieselbe Inter 4.1 aus public/fonts (Pillow liest woff2)
+INTER = _pick("/usr/share/fonts/opentype/inter/Inter-SemiBold.otf", FONTS / "inter-600.woff2")
+INTER_B = _pick("/usr/share/fonts/opentype/inter/Inter-Bold.otf", FONTS / "inter-700.woff2")
+INTER_R = _pick("/usr/share/fonts/opentype/inter/Inter-Regular.otf", FONTS / "inter-400.woff2")
 AMIRI = None   # arabische Schrift: woff2 kann PIL nicht – DejaVu hat arabische Zeichen
-DEJAVU_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+# Symbole (♥ ≡ ➤ ✈): DejaVu in der Cloud, unter Windows „Segoe UI Symbol“ (sieht etwas anders aus)
+DEJAVU_B = _pick("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "C:/Windows/Fonts/seguisym.ttf")
 
 
 def font(p, s):

@@ -74,8 +74,8 @@ def arabic_times(path: Path, ar: str) -> list:
     sig = hashlib.sha1(path.read_bytes()).hexdigest()[:16]
     cp = ROOT / "out" / "stimmproben" / f"stt-ar-{sig}.json"
     if not cp.exists():
-        r = subprocess.run(["curl", "-s", "-m", "180", "-H", "xi-api-key: proxy-injected", "-F", "model_id=scribe_v1",
-                            "-F", "language_code=ar", "-F", "timestamps_granularity=word", "-F", f"file=@{path}",
+        r = subprocess.run(["curl", "-s", "-m", "180", "-H", "xi-api-key: " + os.environ.get("ELEVENLABS_API_KEY", "proxy-injected"),
+                            "-F", "model_id=scribe_v1", "-F", "language_code=ar", "-F", "timestamps_granularity=word", "-F", f"file=@{path}",
                             "https://api.elevenlabs.io/v1/speech-to-text"], capture_output=True, text=True)
         d = json.loads(r.stdout)
         cp.write_text(json.dumps([{"w": w["text"], "s": w["start"], "e": w["end"]} for w in d["words"] if w.get("type") == "word"],

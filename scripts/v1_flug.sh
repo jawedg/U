@@ -4,6 +4,7 @@
 # Vorher: voice_gemini.py --project flug -> stt_retime.py --project flug -> build_flug.py
 set -u
 cd "$(dirname "$0")/.."
+case "$(uname -s)" in MINGW*|MSYS*) PATH="$PWD/scripts/win:$PATH" ;; esac   # Windows (Git Bash): Ersatz für pgrep/setsid
 ALL=$(python3 -c "import json; print(' '.join(s['id'] for s in json.load(open('src/flug/timeline.json'))['segments'] if s['kind']=='shot'))")
 while true; do
   missing=""

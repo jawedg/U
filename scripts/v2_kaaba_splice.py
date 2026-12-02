@@ -52,7 +52,7 @@ def full(shot, n, mid=False):
         j = 1
         for k in range(1, n + 1):
             for src in ([d / f"{k:04d}.png"] + ([dm / f"{k:04d}.png"] if k < n else [d / f"{k:04d}.png"])):
-                os.symlink(src, seq / f"{j:05d}.png")
+                os.link(src, seq / f"{j:05d}.png")   # Hardlink: geht auch unter Windows
                 j += 1
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", "60", "-i", str(seq / "%05d.png")] + X264 + [str(tmp)], check=True)
     else:

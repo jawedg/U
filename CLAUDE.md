@@ -77,8 +77,22 @@ Lokal reicht `npm run render:3d`.
   2 Samples: ~10 s Szenenaufbau + **~0,32 s/Bild** (Cloud-CPU: ~7–14 Bilder/min), GPU bis 64 %, ~1,4 GB Grafikspeicher.
 - Blender unter Windows löste relative Ausgabepfade ab `C:\` auf (Bilder landeten in `C:\out\…`) → Szenenskripte machen `OUT` per
   `os.path.abspath` absolut. Neue Szenenskripte genauso.
-- Renderskripte in Git Bash starten, **ohne `setsid`** (gibt es dort nicht; lokal auch unnötig, der PC pausiert nicht wie die Cloud),
-  `nohup` geht. `os.symlink` in `render_*.sh` (Durchgang `MID`, echte 60 fps) braucht den Windows-**Entwicklermodus** (Stand: aus).
+- Renderskripte in Git Bash starten (`cd "/c/Qissah TT"`, dann `./scripts/…`). `setsid`/`pgrep` fehlen in Git Bash → Ersatz in
+  `scripts/win/` (pgrep sucht per PowerShell in ALLEN Windows-Prozessen, auch Blender); Ablauf-Skripte (`v*_*.sh`, `fixmid_flug.sh`)
+  nehmen ihn per `case "$(uname -s)" in MINGW*|MSYS*) PATH=…/scripts/win…` automatisch. Selbst getippt: `nohup` geht, `setsid` weglassen.
+- **Windows-Anpassungen der Skripte (02.12.2026, QISSAH + Flug):** `.gitattributes` → `.sh` immer LF (CRLF ließ Bash abbrechen);
+  systemweit `PYTHONUTF8=1` (sonst liest Python `timeline.json` mit ﷺ/Umlauten als cp1252); `render_*.sh` + `v2_kaaba_splice.py`
+  Hardlinks (`os.link`) statt `os.symlink` (braucht unter Windows Admin/Entwicklermodus); `finish_*.sh`/`run_qissa_adhan.sh` nehmen den
+  Linux-Chrome nur, wenn er existiert (`BRX`); feste `/home/user/U`-Pfade raus; `flug_textures.py` nimmt sonst Inter aus `public/fonts`
+  und „Segoe UI Symbol“ statt DejaVu (Symbole sehen dann etwas anders aus – Texturen liegen fertig im Repo, nur bei Änderung neu bauen).
+  Neue Skripte genauso schreiben: Pfade relativ zum Skript, `open(..., encoding="utf-8")`, kein `setsid`/`pgrep`/Symlink voraussetzen.
+- **API-Schlüssel am PC:** kein Proxy wie in der Cloud → Umgebungsvariable **`ELEVENLABS_API_KEY`** (vom Nutzer selbst gesetzt, nie in den
+  Chat/ins Repo). Alle ElevenLabs-Aufrufe lesen sie (TTS `voice_gemini.py`, Geräusche `el_sfx.py`, Spracherkennung `stt_retime.py`,
+  `build_flug.py`, `flug_v2_voices.py`); fehlt sie, wird wie in der Cloud `proxy-injected` geschickt. `GEMINI_API_KEY` nur für Folge 1.
+- Stand der Dateien: Folgen 2–5 + Flug haben Stimmen (`public/<projekt>/line-*.wav`), `master.wav` und Spracherkennungs-Cache im Repo →
+  neu bauen ohne Credits, nur die Blender-Einstellungen (`public/*/shots/`, nicht im Repo) neu rendern. **Folge 1 (`qissa_adhan`):**
+  `public/qissa_adhan/` fehlt ganz (Stimmen, master.wav, Adhan-Aufnahme `athan_full.mp3` waren nie im Repo) → nur mit den Original-Dateien
+  des Nutzers 1:1, eine Gemini-Neuvertonung klingt jedes Mal anders.
 - Remotion: `npx remotion render <Komposition> out/<name>.mp4` OHNE `--browser-executable` (lädt beim ersten Mal eigenen Chrome).
   npm 11 blockiert das Installationsskript von esbuild (allowScripts) – esbuild läuft trotzdem, nicht freigeben.
 - Die Claude-App blockiert das Löschen von Ordnern direkt unter `C:\` (z. B. `C:\out`) → Nutzer bitten. Testdateien: `out/testrender/`.

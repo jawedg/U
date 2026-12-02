@@ -6,6 +6,7 @@
 # (gefunden über Bild-Unterschiede der Hauptbilder). minterpolate-MP4: Hauptbild k = Bild 2k-1, Zwischenbild k = Bild 2k (ab 1 gezählt).
 set -u
 cd "$(dirname "$0")/.."
+case "$(uname -s)" in MINGW*|MSYS*) PATH="$PWD/scripts/win:$PATH" ;; esac   # Windows (Git Bash): Ersatz für pgrep/setsid
 R=out/fl_frames/mid_ranges.json
 SHOTS=$(python3 -c "import json; print(' '.join(json.load(open('$R'))))")
 ALL=$(python3 -c "import json; print(' '.join(s['id'] for s in json.load(open('src/flug/timeline.json'))['segments'] if s['kind']=='shot'))")

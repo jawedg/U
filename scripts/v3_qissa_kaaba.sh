@@ -4,6 +4,7 @@
 #   setsid nohup ./scripts/v3_qissa_kaaba.sh > out/kb_v3.log 2>&1 &
 set -u
 cd "$(dirname "$0")/.."
+case "$(uname -s)" in MINGW*|MSYS*) PATH="$PWD/scripts/win:$PATH" ;; esac   # Windows (Git Bash): Ersatz für pgrep/setsid
 while [ ! -s public/qissa_kaaba/shots/zelte.mp4 ]; do
   if ! pgrep -f render_qissa_kaaba.sh > /dev/null; then
     echo "▶ zelte neu starten $(date -u +%T)"
