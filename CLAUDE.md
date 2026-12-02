@@ -62,6 +62,27 @@ npx remotion render Erklaervideo3D out/<name>.mp4 --gl=swangle --concurrency=4 \
 ```
 Lokal reicht `npm run render:3d`.
 
+## Lokal unter Windows mit RTX 5060 Ti (eingerichtet 02.12.2026)
+- Nutzer-PC: Windows 11, **RTX 5060 Ti 16 GB** (Treiber 621.47), Projekt in `C:\Qissah TT` (Branch `claude/peaceful-newton-w6j4y4`).
+  Der Nutzer wollte ausdrücklich lokal mit Grafikkarte rendern. Qualität bleibt wie bisher (100 %, 2 Samples, 30 → 60 fps).
+- Programme: Git 2.56 (Git Bash für die `.sh`-Skripte), Node 26.14 LTS, **Python 3.13 systemweit** `C:\Program Files\Python313`
+  (dort `python3.exe` = Kopie von python.exe, sonst öffnet `python3` den Microsoft-Store-Platzhalter), ffmpeg 9.1 (Gyan full build,
+  kann `h264_nvenc`/`hevc_nvenc`/`av1_nvenc`), **Blender 5.2.5 LTS** `C:\Program Files\Blender Foundation\Blender 5.2` (im System-PATH).
+- Python-Pakete (numpy, soundfile, Pillow) als Admin installieren: `python -s -m pip install …` (Start-Process -Verb RunAs).
+  Ohne Admin legt pip sie in einen App-internen Ordner der Claude-App (`AppData\Local\Packages\Claude_…`), den normale Terminals nicht sehen.
+- In der Claude-App startet jede PowerShell mit dem alten PATH → am Anfang neu laden:
+  `$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')`.
+  PowerShell 5.1 zerlegt Anführungszeichen bei `bash -c "…"` → Bash-Befehle als Datei schreiben und `bash.exe -l datei.sh` starten.
+- Blender rendert mit EEVEE → nutzt die Grafikkarte automatisch (keine Einstellung nötig). Test `hijra.py versinken`, 60 Bilder, 100 %,
+  2 Samples: ~10 s Szenenaufbau + **~0,32 s/Bild** (Cloud-CPU: ~7–14 Bilder/min), GPU bis 64 %, ~1,4 GB Grafikspeicher.
+- Blender unter Windows löste relative Ausgabepfade ab `C:\` auf (Bilder landeten in `C:\out\…`) → Szenenskripte machen `OUT` per
+  `os.path.abspath` absolut. Neue Szenenskripte genauso.
+- Renderskripte in Git Bash starten, **ohne `setsid`** (gibt es dort nicht; lokal auch unnötig, der PC pausiert nicht wie die Cloud),
+  `nohup` geht. `os.symlink` in `render_*.sh` (Durchgang `MID`, echte 60 fps) braucht den Windows-**Entwicklermodus** (Stand: aus).
+- Remotion: `npx remotion render <Komposition> out/<name>.mp4` OHNE `--browser-executable` (lädt beim ersten Mal eigenen Chrome).
+  npm 11 blockiert das Installationsskript von esbuild (allowScripts) – esbuild läuft trotzdem, nicht freigeben.
+- Die Claude-App blockiert das Löschen von Ordnern direkt unter `C:\` (z. B. `C:\out`) → Nutzer bitten. Testdateien: `out/testrender/`.
+
 ## TikTok-Kanal: Islam (Geschichten, Fakten)
 - Erstes Video: `src/athan2d/` (Komposition `ErsterAdhan2D`) – „Der erste Adhan“, ca. 1:55 min.
   Neue Videos: Ordner kopieren, `script.json` + `scenes.tsx` anpassen, `art.tsx` wiederverwenden.
@@ -262,7 +283,8 @@ Lokal reicht `npm run render:3d`.
 - Plattenplatz Cloud: Einzelbilder (~2 MB/PNG) füllen die Sitzung (Folge 3 lief voll) → `render_qissa_kaaba.sh` kodiert jede fertige
   Einstellung sofort zu MP4 und löscht ihre PNGs (`try_enc`). Alte Einzelbilder fertiger Folgen (out/*_frames) löschen, Videos behalten.
 - Nutzer (21.11.2026): Ablauf und Qualität GENAU so lassen wie bei Folge 1–3 (volle Auflösung, 2 Samples, 30 fps → 60 fps, CPU-Rendern
-  in der Cloud). Keine Grafikkarte/Miet-GPU, keine Qualitätsabstriche vorschlagen. Pannen (Pause ohne Warter, volle Platte) vermeiden.
+  in der Cloud). Keine Miet-GPU, keine Qualitätsabstriche vorschlagen. Pannen (Pause ohne Warter, volle Platte) vermeiden.
+  Seit 02.12.2026 gibt es zusätzlich den eigenen Windows-PC mit RTX 5060 Ti (Abschnitt „Lokal unter Windows“) – gleiche Qualität.
 
 ## QISSAH Folge 4 „Die Schlacht von Badr“ (Nov. 2026)
 - Titel im Video „WAS GESCHAH BEI BADR?“, Überblick über die ganze Schlacht (Nutzerwunsch), 2:42 min, Text vom Nutzer genehmigt.

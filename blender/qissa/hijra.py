@@ -42,7 +42,7 @@ MK._templates = _fast_templates
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 SHOT = argv[0] if argv else "stamm"
-OUT = argv[1] if len(argv) > 1 else "/tmp/hijra"
+OUT = os.path.abspath(argv[1] if len(argv) > 1 else "/tmp/hijra")  # absolut: Blender unter Windows löst relative Pfade sonst ab Laufwerk C:\ auf
 PCT = int(argv[2]) if len(argv) > 2 else 50
 SAMPLES = int(argv[3]) if len(argv) > 3 else 8
 STILLS = [float(x) for x in argv[4].split(",")] if len(argv) > 4 and argv[4] else None
